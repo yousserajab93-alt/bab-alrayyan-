@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نور رمضان 🌙</title>
+<style>
+body{font-family:sans-serif;background:#0b2e1f;color:#fff;text-align:center;margin:0;padding:15px}
+h1,h2{color:#ffd700}
+.card,.gold{background:rgba(255,255,255,.08);border:2px solid #ffd700;border-radius:20px;padding:18px;margin:12px 0;line-height:2;font-size:18px}
+.gold{background:linear-gradient(45deg,#7a5a00,#b8860b)}
+#iftarCount{font-size:40px;font-weight:bold;direction:ltr}
+button{background:#14532d;color:#fff;border:2px solid #ffd700;padding:11px 15px;border-radius:25px;font-size:15px;margin:4px}
+button.active,.share,.adhan{background:linear-gradient(45deg,#b8860b,#ffd700);color:#0b2e1f;font-weight:bold}
+.share,.adhan{width:100%;padding:16px;font-size:20px;border-radius:18px}
+.section{display:none}
+.surah{display:block;width:100%;text-align:right;background:rgba(0,0,0,.3)}
+input{width:100%;padding:13px;border-radius:25px;border:2px solid #ffd700;text-align:center;font-size:16px;box-sizing:border-box}
+audio{width:100%}
+.prayer{display:flex;justify-content:space-between;background:rgba(0,0,0,.3);border:1px solid #ffd700;border-radius:15px;padding:13px;margin:7px 0;font-size:19px}
+.next{background:#ffd700;color:#0b2e1f;font-weight:bold}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rec div{background:rgba(0,0,0,.3);border:2px solid #888;border-radius:18px;padding:16px 5px;line-height:1.7}
+.rec .sel{border-color:#ffd700;background:rgba(255,215,0,.18)}
+#count{font-size:65px;color:#ffd700;font-weight:bold}
+.big{width:170px;height:170px;border-radius:50%;font-size:24px;background:#ffd700;color:#0b2e1f;font-weight:bold}
+.barBg{background:#000;border:1px solid #ffd700;border-radius:20px;height:24px;overflow:hidden}
+#bar{background:#ffd700;height:100%;width:0}
+.juz{width:50px;height:50px;border-radius:50%;padding:0}
+.done{background:#ffd700;color:#0b2e1f;font-weight:bold}
+</style></head><body>
+
+<div class="card"><div style="font-size:55px">🌙✨</div><h1>نور رمضان</h1>
+<p style="color:#ffd700">عمل التطبيق: <b>يوسف رجب</b><br>صدقة جارية عليه وعلى والديه وعلى أموات المسلمين<br>ادعوا له ولوالديه بالرحمة والمغفرة 🤲</p></div>
+
+<div class="gold"><b id="iftarTitle">🌙 جاري حساب وقت الفطار...</b>
+<div id="iftarCount">--:--:--</div><div id="iftarInfo"></div></div>
+
+<button class="share" onclick="shareApp()">❤️ شارك التطبيق صدقة جارية</button>
+
+<div>
+<button class="tab active" onclick="show('quran',this)">📖 القرآن</button>
+<button class="tab" onclick="show('khatma',this)">✅ ختمتي</button>
+<button class="tab" onclick="show('prayer',this)">🕌 الصلاة</button>
+<button class="tab" onclick="show('azkar',this)">🤲 الأذكار</button>
+<button class="tab" onclick="show('tasbeeh',this)">📿 السبحة</button>
+<button class="tab" onclick="show('hadith',this)">📜 أحاديث</button>
+</div>
+
+<div id="quran" class="section" style="display:block">
+<h2>اختر القارئ 🎧</h2>
+<div class="rec">
+<div id="r1" class="sel" onclick="reciter='minsh';r1.className='sel';r2.className=''">🎙️<br><b>محمد صديق المنشاوي</b><br>رحمه الله</div>
+<div id="r2" onclick="reciter='yasser';r2.className='sel';r1.className=''">🎙️<br><b>ياسر الدوسري</b><br>حفظه الله</div>
+</div><br>
+<input id="search" placeholder="ابحث عن سورة..." oninput="filterSurahs()">
+<div id="surahs">جاري تحميل السور...</div><div id="ayahs"></div>
+</div>
+
+<div id="khatma" class="section"><h2>📖 ختمة رمضان</h2>
+<div class="card"><div id="khatmaText"></div>
+<div class="barBg"><div id="bar"></div></div>
+<p>دوس على رقم الجزء اللي خلصته</p><div id="juzList"></div><br>
+<button onclick="doneJuz=[];localStorage.removeItem('doneJuz');drawKhatma()">ختمة جديدة</button></div></div>
+
+<div id="prayer" class="section"><h2>🕌 مواقيت الصلاة - القاهرة</h2>
+<div class="card" id="nextPrayer">جاري التحميل...</div><div id="times"></div>
+<button class="adhan" onclick="playAdhan()">🔊 شغّل الأذان</button>
+<audio id="adhan" controls></audio></div>
+
+<div id="azkar" class="section"><h2>🤲 الأذكار والأدعية</h2>
+<button class="az active" onclick="showAzkar('morning',this)">☀️ الصباح</button>
+<button class="az" onclick="showAzkar('evening',this)">🌙 المساء</button>
+<button class="az" onclick="showAzkar('after',this)">🕌 بعد الصلاة</button>
+<button class="az" onclick="showAzkar('ramadan',this)">🌙 رمضان</button>
+<div id="azkarList"></div></div>
+
+<div id="tasbeeh" class="section"><h2 id="zekr">سبحان الله</h2>
+<div id="count">0</div>
+<button class="big" onclick="count++;document.getElementById('count').textContent=count;navigator.vibrate&&navigator.vibrate(30)">سبّح</button><br>
+<button onclick="nextZekr()">الذكر اللي بعده</button>
+<button onclick="count=0;document.getElementById('count').textContent=0">تصفير</button></div>
+
+<div id="hadith" class="section"><div class="card" id="hadithText"></div>
+<button onclick="newHadith()">حديث تاني</button></div>
+
+<div class="card">🤲<br>عمل التطبيق: <b>يوسف رجب</b><br>صدقة جارية عليه وعلى والديه وعلى أموات المسلمين<br>اللهم اغفر لهم وارحمهم واجعل هذا العمل نورًا لهم في قبورهم</div>
+<button class="share" onclick="shareApp()">❤️ شارك التطبيق صدقة جارية</button>
+
+<script>
+let reciter='minsh',count=0,zi=0,allSurahs=[],todayTimes={};
+let doneJuz=JSON.parse(localStorage.getItem('doneJuz')||'[]');
+function show(id,b){document.querySelectorAll('.section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');scrollTo(0,0)}
+function shareApp(){let t='🌙 تطبيق نور رمضان: مصحف بصوت المنشاوي وياسر الدوسري، أذكار، مواقيت صلاة وأذان، وختمة رمضان\nصدقة جارية عن يوسف رجب ووالديه وأموات المسلمين 🤲\n'+location.href;navigator.share?navigator.share({title:'نور رمضان',text:t,url:location.href}):open('https://wa.me/?text='+encodeURIComponent(t))}
+
+fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(d=>{allSurahs=d.data;drawSurahs(allSurahs)}).catch(()=>surahs.textContent='اتأكد إن النت شغال');
+function drawSurahs(l){surahs.innerHTML='';l.forEach(s=>{let b=document.createElement('button');b.className='surah';b.textContent='🔊 '+s.number+'. '+s.name+' ('+s.numberOfAyahs+' آية)';b.onclick=()=>openSurah(s.number,s.name);surahs.append(b)})}
+function filterSurahs(){drawSurahs(allSurahs.filter(s=>s.name.includes(search.value.trim())||s.number==search.value.trim()))}
+function openSurah(n,name){ayahs.innerHTML='<div class="card">جاري تحميل '+name+'</div>';let num=String(n).padStart(3,'0');let link=reciter=='minsh'?'https://server10.mp3quran.net/minsh/'+num+'.mp3':'https://server11.mp3quran.net/yasser/'+num+'.mp3';
+fetch('https://api.alquran.cloud/v1/surah/'+n).then(r=>r.json()).then(d=>{ayahs.innerHTML='<div class="card"><h2>'+name+'</h2><audio controls autoplay src="'+link+'"></audio></div><div class="card">'+d.data.ayahs.map(a=>a.text+' ﴿'+a.numberInSurah+'﴾').join(' ')+'</div>';ayahs.scrollIntoView()})}
+
+function drawKhatma(){juzList.innerHTML='';for(let i=1;i<=30;i++){let b=document.createElement('button');b.className='juz'+(doneJuz.includes(i)?' done':'');b.textContent=doneJuz.includes(i)?'✅':i;b.onclick=()=>{doneJuz=doneJuz.includes(i)?doneJuz.filter(x=>x!=i):[...doneJuz,i];localStorage.setItem('doneJuz',JSON.stringify(doneJuz));drawKhatma()};juzList.append(b)}
+bar.style.width=doneJuz.length/30*100+'%';khatmaText.innerHTML=doneJuz.length==30?'🎉 مبروك ختمت المصحف، تقبل الله منك':'قرأت <b>'+doneJuz.length+'</b> جزء من 30، فاضلك <b>'+(30-doneJuz.length)+'</b> جزء'}
+drawKhatma();
+
+let names={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
+fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5').then(r=>r.json()).then(d=>{todayTimes=d.data.timings;drawPrayers()});
+function toDate(t,add){let p=t.slice(0,5).split(':');let d=new Date();d.setHours(p[0],p[1],0);if(add)d.setDate(d.getDate()+1);return d}
+function drawPrayers(){if(!todayTimes.Fajr)return;let now=new Date(),next='';times.innerHTML='';
+Object.keys(names).forEach(k=>{let t=todayTimes[k].slice(0,5);let div=document.createElement('div');div.className='prayer';div.innerHTML='<span>🕌 '+names[k]+'</span><span>'+t+'</span>';if(toDate(t)>now&&!next){next=names[k]+' الساعة '+t;div.classList.add('next')}times.append(div)});
+nextPrayer.textContent=next?'الصلاة الجاية: '+next:'الفجر بكرة إن شاء الله';
+let fajr=toDate(todayTimes.Fajr),maghrib=toDate(todayTimes.Maghrib),target;
+if(now>=fajr&&now<maghrib){target=maghrib;iftarTitle.textContent='🌙 فاضل على الفطار (المغرب)';iftarInfo.textContent='المغرب '+todayTimes.Maghrib.slice(0,5)+' - اللهم لك صمت وعلى رزقك أفطرت'}
+else{target=now<fajr?fajr:toDate(todayTimes.Fajr,1);iftarTitle.textContent='🌙 فاضل على السحور (الفجر)';iftarInfo.textContent='الفجر '+todayTimes.Fajr.slice(0,5)+' - تسحروا فإن في السحور بركة'}
+let s=Math.floor((target-now)/1000);iftarCount.textContent=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+setInterval(()=>{drawPrayers();let n=new Date();let hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(n.getSeconds()==0&&Object.values(todayTimes).some(t=>t.slice(0,5)==hm))playAdhan()},1000);
+function playAdhan(){adhan.src='https://cdn.aladhan.com/audio/adhans/a1.mp3';adhan.play()}
+
+let azkarData={
+morning:['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور','سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت','رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا (3 مرات)','بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم (3 مرات)','سبحان الله وبحمده (100 مرة)','حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم (7 مرات)'],
+evening:['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير','سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت','رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا (3 مرات)','أعوذ بكلمات الله التامات من شر ما خلق (3 مرات)','سبحان الله وبحمده (100 مرة)','حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم (7 مرات)'],
+after:['أستغفر الله (3 مرات)، اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','سبحان الله (33 مرة)','الحمد لله (33 مرة)','الله أكبر (33 مرة)','آية الكرسي: الله لا إله إلا هو الحي القيوم، لا تأخذه سنة ولا نوم، له ما في السماوات وما في الأرض، من ذا الذي يشفع عنده إلا بإذنه، يعلم ما بين أيديهم وما خلفهم، ولا يحيطون بشيء من علمه إلا بما شاء، وسع كرسيه السماوات والأرض، ولا يؤوده حفظهما وهو العلي العظيم','اللهم أعني على ذكرك وشكرك وحسن عبادتك'],
+ramadan:['اللهم لك صمت، وعلى رزقك أفطرت، ذهب الظمأ وابتلت العروق وثبت الأجر إن شاء الله','اللهم إنك عفو تحب العفو فاعف عني','اللهم إني أسألك برحمتك التي وسعت كل شيء أن تغفر لي','اللهم تقبل صيامنا وقيامنا، واجعلنا من عتقائك من النار','اللهم بلغنا ليلة القدر وارزقنا فيها على قدر قدرك','اللهم اغفر لوالديّ وارحمهما كما ربياني صغيرًا، واغفر لأموات المسلمين','ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار']};
+function showAzkar(t,b){document.querySelectorAll('.az').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');azkarList.innerHTML=azkarData[t].map(z=>'<div class="card">'+z+'<br><button onclick="this.textContent=\'تم بحمد الله ✅\'">قرأتها ✅</button></div>').join('')}
+showAzkar('morning');
+
+let list=['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صل على محمد'];
+function nextZekr(){zi=(zi+1)%list.length;zekr.textContent=list[zi];count=0;document.getElementById('count').textContent=0}
+
+let hadiths=['قال رسول الله ﷺ: إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى','قال رسول الله ﷺ: من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه','قال رسول الله ﷺ: الصيام جنة، فإذا كان يوم صوم أحدكم فلا يرفث ولا يصخب','قال رسول الله ﷺ: خيركم من تعلم القرآن وعلمه','قال رسول الله ﷺ: كلمتان خفيفتان على اللسان، ثقيلتان في الميزان: سبحان الله وبحمده، سبحان الله العظيم','قال رسول الله ﷺ: الدال على الخير كفاعله'];
+function newHadith(){hadithText.textContent=hadiths[Math.floor(Math.random()*hadiths.length)]}
+newHadith();
+</script>
+</body>
+</html>
